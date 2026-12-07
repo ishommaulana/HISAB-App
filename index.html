@@ -7,7 +7,7 @@
 <title>HISAB | Financial Ledger</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--green:#173d35;--green2:#24594c;--cream:#f5f3ed;--ink:#202722;--muted:#68736d;--line:#e3e7e1;--white:#fff;--red:#a43e35}
+:root{--green:#173d35;--cream:#f5f3ed;--ink:#202722;--muted:#68736d;--line:#e3e7e1;--red:#a43e35}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:white;font-weight:650}
 button.secondary{background:#e8eee9;color:var(--green)}button.danger{background:#f7e9e7;color:var(--red)}
@@ -22,127 +22,109 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}
 .ledger{padding:16px;border:1px solid var(--line);border-radius:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
 table{width:100%;border-collapse:collapse;min-width:780px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#f3f6f2;font-weight:700}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
-.notice{padding:12px 14px;background:#f4f5ef;border-radius:12px;color:#56635b;font-size:13px;margin:12px 0}
-.error{color:var(--red);font-size:13px;margin-top:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{background:#e8eee9;color:var(--green)}.tabs button.active{background:var(--green);color:#fff}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}.notice{padding:12px 14px;background:#f4f5ef;border-radius:12px;color:#56635b;font-size:13px;margin:12px 0}
+.error{color:var(--red);font-size:13px;margin-top:8px;overflow-wrap:anywhere}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{background:#e8eee9;color:var(--green)}.tabs button.active{background:var(--green);color:#fff}
 h1,h2,h3{margin:0 0 10px}h1{font-size:24px}h2{font-size:19px}.arabic{font-family:Tahoma,Arial,sans-serif;direction:rtl}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202722;color:white;padding:11px 16px;border-radius:12px;display:none;z-index:5}
-@media(max-width:650px){.wrap{padding:13px}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{padding:14px}.panel{padding:15px}.stat strong{font-size:19px}}
-@media print{
- body{background:white}.top,.no-print,#appMain .actions,.tabs,#toast{display:none!important}
- .wrap{max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}
- #reportPanel{display:block!important}.table-wrap{overflow:visible;border:0}table{min-width:0;font-size:10px}th,td{padding:6px 4px}
- #reportTitle{display:block!important}.report-head{text-align:center;margin:0 0 18px}
- @page{size:A4 landscape;margin:12mm}
-}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#202722;color:white;padding:11px 16px;border-radius:12px;display:none;z-index:5;max-width:90%;text-align:center}
+@media(max-width:650px){.wrap{padding:13px}.stats,.grid{grid-template-columns:1fr}.top{padding:14px}.panel{padding:15px}.stat strong{font-size:19px}}
+@media print{body{background:white}.top,.no-print,#appMain .actions,.tabs,#toast{display:none!important}.wrap{max-width:none;padding:0}.panel{border:0;box-shadow:none;padding:0}#reportPanel{display:block!important}.table-wrap{overflow:visible;border:0}table{min-width:0;font-size:10px}th,td{padding:6px 4px}#reportTitle{display:block!important}.report-head{text-align:center;margin:0 0 18px}@page{size:A4 landscape;margin:12mm}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">HISAB <small>نظام الحسابات المالية</small></div><div id="userBadge" class="muted" style="color:#e4eee8"></div></header>
+<header class="top"><div class="brand">HISAB <small>نظام الحسابات المالية</small></div><div id="userBadge" style="color:#e4eee8"></div></header>
 <main class="wrap">
 <section id="setup" class="panel center">
 <h1>Pengaturan koneksi</h1><p class="muted">Masukkan URL dan anon key project Supabase. Pengaturan disimpan di perangkat ini.</p>
 <label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxxx.supabase.co">
 <label>Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_...">
 <button style="width:100%;margin-top:16px" onclick="saveConfig()">Simpan koneksi</button>
-<div class="notice">Jangan pernah memasukkan service_role key di aplikasi. Gunakan anon/publishable key dan aktifkan Row Level Security sesuai schema.sql.</div>
+<div class="notice">Gunakan anon/publishable key saja. Jangan masukkan service_role atau secret key ke aplikasi.</div>
 </section>
-
 <section id="auth" class="panel center hidden">
-<h1 id="authTitle">Masuk ke HISAB</h1><p class="muted">Gunakan akun yang telah dibuat oleh administrator.</p>
+<h1>Masuk ke HISAB</h1><p class="muted">Gunakan akun yang telah dibuat administrator.</p>
 <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="loginBtn" style="width:100%;margin-top:16px" onclick="login()">Masuk</button>
 <div id="authError" class="error"></div>
-<div class="notice">Pembuatan akun petugas dilakukan oleh admin melalui Supabase Authentication, lalu profil dan keanggotaan hisab diatur di database.</div>
+<div class="notice">Akun petugas dibuat oleh admin melalui Supabase Authentication. Profil akun harus tersedia di tabel public.profiles.</div>
 <button class="secondary" onclick="editConfig()">Ubah koneksi</button>
 </section>
-
 <section id="appMain" class="hidden">
-<div class="row" style="margin:18px 0"><div><h1 id="pageHeading">Daftar Hisab</h1><div class="muted" id="subHeading">Pilih pembukuan yang akan dikelola</div></div><div class="actions no-print"><button class="secondary" onclick="refreshData()">Muat ulang</button><button class="secondary" onclick="logout()">Keluar</button></div></div>
+<div class="row" style="margin:18px 0"><div><h1>Daftar Hisab</h1><div class="muted">Pilih pembukuan yang akan dikelola</div></div><div class="actions no-print"><button class="secondary" onclick="refreshData()">Muat ulang</button><button class="secondary" onclick="logout()">Keluar</button></div></div>
 <section id="ledgerList" class="panel">
 <div class="row"><h2>Daftar Hisab</h2><button id="addLedgerBtn" class="no-print hidden" onclick="showLedgerForm()">+ Hisab baru</button></div>
 <div id="ledgers"></div>
-<div id="ledgerForm" class="hidden">
-<h3>Tambah hisab</h3><label>Nama hisab</label><input id="newLedgerName" placeholder="حسابات الشيخ ...">
+<div id="ledgerForm" class="hidden"><h3>Tambah hisab</h3><label>Nama hisab</label><input id="newLedgerName" placeholder="حسابات الشيخ ...">
 <label>Mata uang</label><select id="newCurrency"><option value="YR">YR</option><option value="SAR">SAR</option></select>
-<div class="actions" style="margin-top:12px"><button onclick="createLedger()">Simpan</button><button class="secondary" onclick="hideLedgerForm()">Batal</button></div>
-</div>
+<div class="actions" style="margin-top:12px"><button onclick="createLedger()">Simpan</button><button class="secondary" onclick="hideLedgerForm()">Batal</button></div></div>
 </section>
-
 <section id="ledgerView" class="hidden">
 <div class="row"><div><button class="secondary no-print" onclick="backToLedgers()">← Semua hisab</button><h2 id="ledgerTitle" style="margin-top:12px"></h2></div><div class="actions no-print"><button onclick="openReport()">Preview laporan</button></div></div>
-<div class="stats">
-<div class="stat"><small>الرصيد الحالي · Saldo</small><strong id="balance">0</strong></div>
-<div class="stat"><small>إجمالي الإيرادات · Pemasukan</small><strong id="incomeTotal">0</strong></div>
-<div class="stat"><small>إجمالي المصروفات · Pengeluaran</small><strong id="expenseTotal">0</strong></div>
-</div>
+<div class="stats"><div class="stat"><small>الرصيد الحالي · Saldo</small><strong id="balance">0</strong></div><div class="stat"><small>إجمالي الإيرادات · Pemasukan</small><strong id="incomeTotal">0</strong></div><div class="stat"><small>إجمالي المصروفات · Pengeluaran</small><strong id="expenseTotal">0</strong></div></div>
 <div class="tabs no-print"><button class="active" id="tabAdd" onclick="showTab('add')">Input transaksi</button><button id="tabHistory" onclick="showTab('history')">Riwayat</button></div>
-<section id="addSection" class="panel no-print">
-<h2>إضافة معاملة · Input transaksi</h2>
-<div class="grid">
-<div><label>Jenis transaksi</label><select id="txType"><option value="expense">المصروفات · Pengeluaran</option><option value="income">الإيرادات · Pemasukan</option></select></div>
-<div><label>التاريخ · Tanggal</label><input id="txDate" type="date"></div>
-<div><label>البيان · Keterangan</label><input id="txDesc" placeholder="Contoh: خضار وصابون"></div>
-<div><label>الفاتورة · Nomor tagihan (opsional)</label><input id="txInvoice" placeholder="-"></div>
-<div><label>المبلغ · Nominal</label><input id="txAmount" type="number" min="1" step="1" placeholder="0"></div>
-</div>
+<section id="addSection" class="panel no-print"><h2>إضافة معاملة · Input transaksi</h2>
+<div class="grid"><div><label>Jenis transaksi</label><select id="txType"><option value="expense">المصروفات · Pengeluaran</option><option value="income">الإيرادات · Pemasukan</option></select></div>
+<div><label>التاريخ · Tanggal</label><input id="txDate" type="date"></div><div><label>البيان · Keterangan</label><input id="txDesc" placeholder="Contoh: خضار وصابون"></div>
+<div><label>الفاتورة · Nomor tagihan (opsional)</label><input id="txInvoice" placeholder="-"></div><div><label>المبلغ · Nominal</label><input id="txAmount" type="number" min="1" step="1" placeholder="0"></div></div>
 <button style="margin-top:15px" onclick="addTransaction()">Simpan transaksi</button>
-<div class="notice">Nomor transaksi dan saldo berjalan dihitung otomatis berdasarkan urutan tanggal, lalu waktu pencatatan jika tanggal sama.</div>
-</section>
-<section id="historySection" class="panel hidden">
-<div class="row"><h2>سجل المعاملات · Riwayat transaksi</h2><button class="secondary no-print" onclick="openReport()">Lihat laporan lengkap</button></div>
-<div class="table-wrap"><table class="arabic"><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>الفاتورة</th><th>الإيرادات</th><th>المصروفات</th><th>الرصيد</th><th class="no-print">إجراء</th></tr></thead><tbody id="historyRows"></tbody></table></div>
-</section>
-<section id="reportPanel" class="panel hidden">
-<div class="report-head"><h2 class="arabic" id="reportLedgerName"></h2><div class="arabic">كشف الحسابات المالية</div><small id="reportRange"></small></div>
+<div class="notice">Saldo berjalan dihitung menurut urutan tanggal transaksi.</div></section>
+<section id="historySection" class="panel hidden"><div class="row"><h2>سجل المعاملات · Riwayat transaksi</h2><button class="secondary no-print" onclick="openReport()">Lihat laporan lengkap</button></div>
+<div class="table-wrap"><table class="arabic"><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>الفاتورة</th><th>الإيرادات</th><th>المصروفات</th><th>الرصيد</th><th class="no-print">إجراء</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+<section id="reportPanel" class="panel hidden"><div class="report-head"><h2 class="arabic" id="reportLedgerName"></h2><div class="arabic">كشف الحسابات المالية</div><small id="reportRange"></small></div>
 <div class="row no-print" style="margin-bottom:12px"><h2>Preview laporan</h2><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="closeReport()">Tutup preview</button></div></div>
-<div class="stats" style="margin-bottom:12px">
-<div class="stat"><small>الرصيد النهائي</small><strong id="reportBalance">0</strong></div><div class="stat"><small>الإيرادات</small><strong id="reportIncome">0</strong></div><div class="stat"><small>المصروفات</small><strong id="reportExpense">0</strong></div>
-</div>
-<div class="table-wrap"><table class="arabic"><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>الفاتورة</th><th>الإيرادات</th><th>المصروفات</th><th>الرصيد</th></tr></thead><tbody id="reportRows"></tbody></table></div>
-</section>
-</section>
-</section>
-</main>
-<div id="toast"></div>
+<div class="stats" style="margin-bottom:12px"><div class="stat"><small>الرصيد النهائي</small><strong id="reportBalance">0</strong></div><div class="stat"><small>الإيرادات</small><strong id="reportIncome">0</strong></div><div class="stat"><small>المصروفات</small><strong id="reportExpense">0</strong></div></div>
+<div class="table-wrap"><table class="arabic"><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>الفاتورة</th><th>الإيرادات</th><th>المصروفات</th><th>الرصيد</th></tr></thead><tbody id="reportRows"></tbody></table></div></section>
+</section></section></main><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let sb=null, profile=null, currentLedger=null, transactions=[];
+let sb=null,profile=null,currentLedger=null,transactions=[];
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('en-US');
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.hisabToastTimer);window.hisabToastTimer=setTimeout(()=>$('toast').style.display='none',3500)}
 function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
-function saveConfig(){const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url||!key)return toast('URL dan key harus diisi');localStorage.setItem('hisab_url',url);localStorage.setItem('hisab_key',key);init()}
+function showAuthError(message){$('authError').textContent=message;show('auth');hide('appMain')}
+function saveConfig(){const url=$('sbUrl').value.trim().replace(/\/+$/,''),key=$('sbKey').value.trim();if(!url||!key)return toast('URL dan key harus diisi');if(!/^https:\/\/[^/]+\.supabase\.co$/i.test(url))return toast('URL harus berupa alamat project Supabase, tanpa /rest/v1');localStorage.setItem('hisab_url',url);localStorage.setItem('hisab_key',key);init()}
 function editConfig(){hide('auth');show('setup')}
 async function init(){
  const url=localStorage.getItem('hisab_url'),key=localStorage.getItem('hisab_key');
  if(!url||!key){show('setup');hide('auth');return}
- if(!window.supabase){toast('Koneksi library gagal. Periksa internet.');return}
+ if(!window.supabase){showAuthError('Library Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');return}
  sb=window.supabase.createClient(url,key);
  hide('setup');
- const {data:{session}}=await sb.auth.getSession();
- if(session) await enterApp(); else show('auth');
+ try{const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await enterApp();else show('auth')}
+ catch(e){showAuthError('Gagal memeriksa sesi: '+e.message)}
 }
 async function login(){
- $('authError').textContent='';
- const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});
- if(error){$('authError').textContent=error.message;return}
- await enterApp();
+ $('authError').textContent='';$('loginBtn').disabled=true;
+ try{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enterApp()}
+ catch(e){showAuthError('Login gagal: '+e.message)}
+ finally{$('loginBtn').disabled=false}
 }
 async function logout(){await sb.auth.signOut();profile=null;currentLedger=null;hide('appMain');show('auth')}
 async function enterApp(){
- const {data:{user}}=await sb.auth.getUser();
- const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
- if(error||!data){toast('Profil belum tersedia. Hubungi admin.');await sb.auth.signOut();show('auth');return}
- profile=data;$('userBadge').textContent=(data.display_name||user.email)+' · '+data.role;
- hide('auth');show('appMain');await loadLedgers();
+ $('authError').textContent='';
+ try{
+  const {data:authData,error:authError}=await sb.auth.getUser();
+  if(authError)throw new Error('Tidak dapat memeriksa akun: '+authError.message);
+  const user=authData&&authData.user;
+  if(!user){showAuthError('Sesi login tidak ditemukan. Silakan masuk kembali.');return}
+  const {data,error}=await sb.from('profiles').select('id,display_name,role').eq('id',user.id).maybeSingle();
+  if(error){
+   console.error('HISAB profile query error:',error);
+   showAuthError('Gagal membaca profil akun. Kode: '+(error.code||'-')+'. Pesan: '+error.message+(error.hint?' Petunjuk: '+error.hint:'')+'. Periksa izin SELECT/RLS tabel public.profiles.');
+   return;
+  }
+  if(!data){showAuthError('Akun berhasil login, tetapi profil untuk user ID '+user.id+' tidak ditemukan atau tidak dapat dibaca. Periksa baris public.profiles dan policy SELECT.');return}
+  if(!data.role){showAuthError('Profil ditemukan, tetapi kolom role masih kosong. Minta admin melengkapi role akun.');return}
+  profile=data;$('userBadge').textContent=(data.display_name||user.email)+' · '+data.role;
+  hide('auth');show('appMain');await loadLedgers();
+ }catch(e){console.error(e);showAuthError('Terjadi kesalahan saat membuka profil: '+e.message)}
 }
 async function loadLedgers(){
- currentLedger=null;hide('ledgerView');show('ledgerList');$('ledgers').innerHTML='Memuat...';
+ currentLedger=null;hide('ledgerView');show('ledgerList');$('ledgers').textContent='Memuat...';
  $('addLedgerBtn').classList.toggle('hidden',profile.role!=='admin');
  const {data,error}=await sb.from('ledgers').select('id,name,currency,created_at').order('created_at');
- if(error){$('ledgers').textContent=error.message;return}
+ if(error){$('ledgers').textContent='Gagal memuat hisab: '+error.message;return}
  $('ledgers').innerHTML='';
  if(!data.length){$('ledgers').innerHTML='<p class="muted">Belum ada hisab. Admin dapat membuat hisab baru.</p>';return}
  data.forEach(l=>{const d=document.createElement('div');d.className='ledger';d.innerHTML='<div><b></b><div class="muted"></div></div><button>Buka</button>';d.querySelector('b').textContent=l.name;d.querySelector('.muted').textContent='Mata uang: '+l.currency;d.querySelector('button').onclick=()=>openLedger(l);$('ledgers').appendChild(d)})
@@ -156,52 +138,37 @@ async function createLedger(){
  if(memberError)return toast('Hisab dibuat, tetapi penambahan anggota gagal: '+memberError.message);
  hideLedgerForm();$('newLedgerName').value='';await loadLedgers();toast('Hisab berhasil dibuat');
 }
-async function openLedger(l){
- currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');
- $('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);
- await loadTransactions();
-}
+async function openLedger(l){currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');$('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);await loadTransactions()}
 function backToLedgers(){hide('ledgerView');show('ledgerList');currentLedger=null}
 async function loadTransactions(){
  const {data,error}=await sb.from('transactions').select('*').eq('ledger_id',currentLedger.id).order('transaction_date').order('created_at');
- if(error){toast(error.message);return}
- transactions=data||[];renderLedger();
+ if(error){toast('Gagal memuat transaksi: '+error.message);return}transactions=data||[];renderLedger()
 }
-function calc(){
- let balance=0,inc=0,exp=0;
- return transactions.map((t,i)=>{if(t.type==='income'){balance+=Number(t.amount);inc+=Number(t.amount)}else{balance-=Number(t.amount);exp+=Number(t.amount)}return {...t,no:i+1,balance,inc,exp}})
-}
-function renderLedger(){
- const rows=calc(),last=rows.at(-1);
- $('balance').textContent=fmt(last?.balance||0)+' '+currentLedger.currency;
- $('incomeTotal').textContent=fmt(last?.inc||0);$('expenseTotal').textContent=fmt(last?.exp||0);
- $('historyRows').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.no}</td><td>${r.transaction_date}</td><td>${esc(r.description)}</td><td>${esc(r.invoice||'-')}</td><td>${r.type==='income'?fmt(r.amount):'-'}</td><td>${r.type==='expense'?fmt(r.amount):'-'}</td><td>${fmt(r.balance)}</td><td class="no-print"><button class="danger" onclick="deleteTx('${r.id}')">حذف</button></td></tr>`).join('');
-}
+function calc(){let balance=0,inc=0,exp=0;return transactions.map((t,i)=>{if(t.type==='income'){balance+=Number(t.amount);inc+=Number(t.amount)}else{balance-=Number(t.amount);exp+=Number(t.amount)}return {...t,no:i+1,balance,inc,exp}})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderLedger(){
+ const rows=calc(),last=rows[rows.length-1];
+ $('balance').textContent=fmt(last?.balance||0)+' '+currentLedger.currency;$('incomeTotal').textContent=fmt(last?.inc||0);$('expenseTotal').textContent=fmt(last?.exp||0);
+ $('historyRows').innerHTML=rows.slice().reverse().map(r=>`<tr><td>${r.no}</td><td>${r.transaction_date}</td><td>${esc(r.description)}</td><td>${esc(r.invoice||'-')}</td><td>${r.type==='income'?fmt(r.amount):'-'}</td><td>${r.type==='expense'?fmt(r.amount):'-'}</td><td>${fmt(r.balance)}</td><td class="no-print"><button class="danger" onclick="deleteTx('${r.id}')">حذف</button></td></tr>`).join('')
+}
 async function addTransaction(){
  const type=$('txType').value,date=$('txDate').value,description=$('txDesc').value.trim(),amount=Number($('txAmount').value),invoice=$('txInvoice').value.trim();
  if(!date||!description||!Number.isFinite(amount)||amount<=0)return toast('Lengkapi tanggal, keterangan, dan nominal');
  const {error}=await sb.from('transactions').insert({ledger_id:currentLedger.id,type,transaction_date:date,description,invoice:invoice||null,amount,created_by:profile.id});
- if(error)return toast(error.message);
- $('txDesc').value='';$('txInvoice').value='';$('txAmount').value='';await loadTransactions();toast('Transaksi tersimpan');
+ if(error)return toast(error.message);$('txDesc').value='';$('txInvoice').value='';$('txAmount').value='';await loadTransactions();toast('Transaksi tersimpan')
 }
-async function deleteTx(id){
- if(profile.role!=='admin'&&!confirm('Minta admin menghapus transaksi ini?'))return;
- if(profile.role!=='admin')return toast('Hanya admin yang dapat menghapus transaksi.');
- if(!confirm('Hapus transaksi ini secara permanen?'))return;
- const {error}=await sb.from('transactions').delete().eq('id',id);if(error)return toast(error.message);await loadTransactions();
-}
+async function deleteTx(id){if(profile.role!=='admin')return toast('Hanya admin yang dapat menghapus transaksi.');if(!confirm('Hapus transaksi ini secara permanen?'))return;const {error}=await sb.from('transactions').delete().eq('id',id);if(error)return toast(error.message);await loadTransactions()}
 function showTab(t){$('tabAdd').classList.toggle('active',t==='add');$('tabHistory').classList.toggle('active',t==='history');$('addSection').classList.toggle('hidden',t!=='add');$('historySection').classList.toggle('hidden',t!=='history')}
 function openReport(){
- const rows=calc(),last=rows.at(-1);show('reportPanel');
- $('reportLedgerName').textContent=currentLedger.name;$('reportRange').textContent=transactions.length?transactions[0].transaction_date+' — '+transactions.at(-1).transaction_date:'لا توجد معاملات';
+ const rows=calc(),last=rows[rows.length-1];show('reportPanel');
+ $('reportLedgerName').textContent=currentLedger.name;$('reportRange').textContent=transactions.length?transactions[0].transaction_date+' — '+transactions[transactions.length-1].transaction_date:'لا توجد معاملات';
  $('reportBalance').textContent=fmt(last?.balance||0)+' '+currentLedger.currency;$('reportIncome').textContent=fmt(last?.inc||0);$('reportExpense').textContent=fmt(last?.exp||0);
  $('reportRows').innerHTML=rows.map(r=>`<tr><td>${r.no}</td><td>${r.transaction_date}</td><td>${esc(r.description)}</td><td>${esc(r.invoice||'-')}</td><td>${r.type==='income'?fmt(r.amount):'-'}</td><td>${r.type==='expense'?fmt(r.amount):'-'}</td><td>${fmt(r.balance)}</td></tr>`).join('');
- $('reportPanel').scrollIntoView({behavior:'smooth'});
+ $('reportPanel').scrollIntoView({behavior:'smooth'})
 }
 function closeReport(){hide('reportPanel')}
 async function refreshData(){if(currentLedger)await loadTransactions();else await loadLedgers()}
 init();
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
