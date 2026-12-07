@@ -1,0 +1,9 @@
+{
+  "name": "HISAB - Financial Ledger",
+  "short_name": "HISAB",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#173d35",
+  "description": "نظام الحسابات المالية"
+}
