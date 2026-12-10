@@ -130,14 +130,65 @@ $('addLedgerBtn').classList.remove('hidden');
  data.forEach(l=>{const d=document.createElement('div');d.className='ledger';d.innerHTML='<div><b></b><div class="muted"></div></div><button>Buka</button>';d.querySelector('b').textContent=l.name;d.querySelector('.muted').textContent='Mata uang: '+l.currency;d.querySelector('button').onclick=()=>openLedger(l);$('ledgers').appendChild(d)})
 }
 function showLedgerForm(){show('ledgerForm')}function hideLedgerForm(){hide('ledgerForm')}
+
 async function createLedger(){
- const name=$('newLedgerName').value.trim();if(!name)return toast('Nama hisab wajib diisi');
- const {data,error}=await sb.from('ledgers').insert({name,currency:$('newCurrency').value,created_by:profile.id}).select().single();
- if(error)return toast(error.message);
- const {error:memberError}=await sb.from('ledger_members').insert({ledger_id:data.id,user_id:profile.id,role:'manager'});
- if(memberError)return toast('Hisab dibuat, tetapi penambahan anggota gagal: '+memberError.message);
- hideLedgerForm();$('newLedgerName').value='';await loadLedgers();toast('Hisab berhasil dibuat');
+  const name = $('newLedgerName').value.trim();
+
+  if (!name) {
+    return toast('Nama hisab wajib diisi');
+  }
+
+  const { data: authData, error: authError } =
+    await sb.auth.getUser();
+
+  if (authError || !authData.user) {
+    return toast('Sesi login tidak ditemukan. Silakan login ulang.');
+  }
+
+  const userId = authData.user.id;
+
+  const { data, error } = await sb
+    .from('ledgers')
+    .insert({
+      name: name,
+      currency: $('newCurrency').value,
+      created_by: userId
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Create ledger error:', {
+      message: error.message,
+      userId: userId,
+      profileId: profile?.id
+    });
+    return toast(error.message);
+  }
+
+  const { error: memberError } = await sb
+    .from('ledger_members')
+    .insert({
+      ledger_id: data.id,
+      user_id: userId,
+      role: 'manager'
+    });
+
+  if (memberError) {
+    console.error('Membership error:', memberError);
+    return toast(
+      'Hisab tersimpan, tetapi keanggotaan gagal: ' +
+      memberError.message
+    );
+  }
+
+  hideLedgerForm();
+  $('newLedgerName').value = '';
+
+  await loadLedgers();
+  toast('Hisab berhasil dibuat');
 }
+
 async function openLedger(l){currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');$('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);await loadTransactions()}
 function backToLedgers(){hide('ledgerView');show('ledgerList');currentLedger=null}
 async function loadTransactions(){
