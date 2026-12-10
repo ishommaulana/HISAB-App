@@ -132,6 +132,7 @@ $('addLedgerBtn').classList.remove('hidden');
 function showLedgerForm(){show('ledgerForm')}function hideLedgerForm(){hide('ledgerForm')}
 
 
+
 async function createLedger() {
   const name = $('newLedgerName').value.trim();
 
@@ -139,47 +140,17 @@ async function createLedger() {
     return toast('Nama hisab wajib diisi');
   }
 
-  const { data: authData, error: authError } =
-    await sb.auth.getUser();
-
-  if (authError || !authData.user) {
-    return toast('Sesi login tidak ditemukan. Login ulang.');
-  }
-
-  const userId = authData.user.id;
-  const ledgerId = crypto.randomUUID();
-
-  // Simpan hisab tanpa meminta data dikembalikan
-  const { error } = await sb
-    .from('ledgers')
-    .insert({
-      id: ledgerId,
-      name: name,
-      currency: $('newCurrency').value,
-      created_by: userId
-    });
+  const { data, error } = await sb.rpc(
+    'create_hisab_for_current_user',
+    {
+      p_name: name,
+      p_currency: $('newCurrency').value
+    }
+  );
 
   if (error) {
-    console.error('Ledger insert:', error);
+    console.error('Create hisab:', error);
     return toast('Gagal membuat hisab: ' + error.message);
-  }
-
-  // Daftarkan pembuat sebagai manager
-  const { error: memberError } = await sb
-    .from('ledger_members')
-    .insert({
-      ledger_id: ledgerId,
-      user_id: userId,
-      role: 'manager'
-    });
-
-  if (memberError) {
-    console.error('Member insert:', memberError);
-    await loadLedgers();
-    return toast(
-      'Hisab tersimpan, tetapi anggota gagal: ' +
-      memberError.message
-    );
   }
 
   hideLedgerForm();
@@ -187,6 +158,7 @@ async function createLedger() {
   await loadLedgers();
   toast('Hisab berhasil dibuat');
 }
+
 async function openLedger(l){currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');$('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);await loadTransactions()}
 function backToLedgers(){hide('ledgerView');show('ledgerList');currentLedger=null}
 async function loadTransactions(){
