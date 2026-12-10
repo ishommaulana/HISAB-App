@@ -131,8 +131,6 @@ $('addLedgerBtn').classList.remove('hidden');
 }
 function showLedgerForm(){show('ledgerForm')}function hideLedgerForm(){hide('ledgerForm')}
 
-
-
 async function createLedger() {
   const name = $('newLedgerName').value.trim();
 
@@ -158,7 +156,6 @@ async function createLedger() {
   await loadLedgers();
   toast('Hisab berhasil dibuat');
 }
-
 async function openLedger(l){currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');$('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);await loadTransactions()}
 function backToLedgers(){hide('ledgerView');show('ledgerList');currentLedger=null}
 async function loadTransactions(){
