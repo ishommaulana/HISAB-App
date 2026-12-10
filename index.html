@@ -122,7 +122,7 @@ async function enterApp(){
 }
 async function loadLedgers(){
  currentLedger=null;hide('ledgerView');show('ledgerList');$('ledgers').textContent='Memuat...';
- $('addLedgerBtn').classList.toggle('hidden',profile.role!=='admin');
+$('addLedgerBtn').classList.remove('hidden');
  const {data,error}=await sb.from('ledgers').select('id,name,currency,created_at').order('created_at');
  if(error){$('ledgers').textContent='Gagal memuat hisab: '+error.message;return}
  $('ledgers').innerHTML='';
