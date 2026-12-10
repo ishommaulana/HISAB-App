@@ -131,7 +131,8 @@ $('addLedgerBtn').classList.remove('hidden');
 }
 function showLedgerForm(){show('ledgerForm')}function hideLedgerForm(){hide('ledgerForm')}
 
-async function createLedger(){
+
+async function createLedger() {
   const name = $('newLedgerName').value.trim();
 
   if (!name) {
@@ -142,53 +143,50 @@ async function createLedger(){
     await sb.auth.getUser();
 
   if (authError || !authData.user) {
-    return toast('Sesi login tidak ditemukan. Silakan login ulang.');
+    return toast('Sesi login tidak ditemukan. Login ulang.');
   }
 
   const userId = authData.user.id;
+  const ledgerId = crypto.randomUUID();
 
-  const { data, error } = await sb
+  // Simpan hisab tanpa meminta data dikembalikan
+  const { error } = await sb
     .from('ledgers')
     .insert({
+      id: ledgerId,
       name: name,
       currency: $('newCurrency').value,
       created_by: userId
-    })
-    .select()
-    .single();
+    });
 
   if (error) {
-    console.error('Create ledger error:', {
-      message: error.message,
-      userId: userId,
-      profileId: profile?.id
-    });
-    return toast(error.message);
+    console.error('Ledger insert:', error);
+    return toast('Gagal membuat hisab: ' + error.message);
   }
 
+  // Daftarkan pembuat sebagai manager
   const { error: memberError } = await sb
     .from('ledger_members')
     .insert({
-      ledger_id: data.id,
+      ledger_id: ledgerId,
       user_id: userId,
       role: 'manager'
     });
 
   if (memberError) {
-    console.error('Membership error:', memberError);
+    console.error('Member insert:', memberError);
+    await loadLedgers();
     return toast(
-      'Hisab tersimpan, tetapi keanggotaan gagal: ' +
+      'Hisab tersimpan, tetapi anggota gagal: ' +
       memberError.message
     );
   }
 
   hideLedgerForm();
   $('newLedgerName').value = '';
-
   await loadLedgers();
   toast('Hisab berhasil dibuat');
 }
-
 async function openLedger(l){currentLedger=l;hide('ledgerList');show('ledgerView');hide('reportPanel');show('addSection');hide('historySection');$('ledgerTitle').textContent=l.name;$('txDate').value=new Date().toISOString().slice(0,10);await loadTransactions()}
 function backToLedgers(){hide('ledgerView');show('ledgerList');currentLedger=null}
 async function loadTransactions(){
