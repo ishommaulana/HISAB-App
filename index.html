@@ -52,7 +52,7 @@ h1,h2,h3{margin:0 0 10px}h1{font-size:24px}h2{font-size:19px}.arabic{font-family
 <section id="appMain" class="hidden">
 <div class="row" style="margin:18px 0"><div><h1>Daftar Hisab</h1><div class="muted">Pilih pembukuan yang akan dikelola</div></div><div class="actions no-print"><button class="secondary" onclick="refreshData()">Muat ulang</button><button class="secondary" onclick="logout()">Keluar</button></div></div>
 <section id="ledgerList" class="panel">
-<div class="row"><h2>Daftar Hisab</h2><button id="addLedgerBtn" class="no-print hidden" onclick="showLedgerForm()">+ Hisab baru</button></div>
+<button id="addLedgerBtn" class="no-print" onclick="showLedgerForm()">+ Hisab baru</button>
 <div id="ledgers"></div>
 <div id="ledgerForm" class="hidden"><h3>Tambah hisab</h3><label>Nama hisab</label><input id="newLedgerName" placeholder="حسابات الشيخ ...">
 <label>Mata uang</label><select id="newCurrency"><option value="YR">YR</option><option value="SAR">SAR</option></select>
