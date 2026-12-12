@@ -132,6 +132,103 @@ async function login(){
  catch(e){showAuthError('Login gagal: '+e.message)}
  finally{$('loginBtn').disabled=false}
 }
+
+function showAccounts(){
+  if(profile?.role !== 'admin') return toast('Akses khusus admin.');
+  show('accountPanel');
+  loadAccounts();
+}
+
+async function loadAccounts(){
+  if(profile?.role !== 'admin') return;
+
+  $('accountList').textContent = 'Memuat akun...';
+
+  const {data, error} = await sb
+    .from('profiles')
+    .select('id,display_name,username,email,role,is_active,created_at')
+    .eq('role', 'petugas')
+    .order('created_at');
+
+  if(error){
+    $('accountList').textContent = 'Gagal memuat akun: ' + error.message;
+    return;
+  }
+
+  if(!data?.length){
+    $('accountList').textContent = 'Belum ada akun Petugas.';
+    return;
+  }
+
+  $('accountList').innerHTML = data.map(u => `
+    <div class="ledger">
+      <div>
+        <b>${esc(u.display_name || u.username)}</b>
+        <div class="muted">Username: ${esc(u.username || '-')}</div>
+        <div class="muted">${esc(u.email || '-')}</div>
+        <div class="muted">Status: ${u.is_active ? 'Aktif' : 'Nonaktif'}</div>
+      </div>
+      <button class="${u.is_active ? 'danger' : 'secondary'}"
+        onclick="changeAccountStatus('${u.id}', ${!u.is_active})">
+        ${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+      </button>
+    </div>
+  `).join('');
+}
+
+async function createPetugas(){
+  const display_name = $('newDisplayName').value.trim();
+  const username = $('newUsername').value.trim().toLowerCase();
+  const email = $('newEmail').value.trim();
+  const password = $('newUserPassword').value;
+
+  $('accountMessage').textContent = '';
+
+  if(!display_name || !username || !email || !password){
+    $('accountMessage').textContent = 'Semua kolom wajib diisi.';
+    return;
+  }
+
+  const {data, error} = await sb.functions.invoke('hisab-auth', {
+    body: {
+      action: 'create_user',
+      display_name,
+      username,
+      email,
+      password
+    }
+  });
+
+  if(error) {
+    $('accountMessage').textContent = 'Gagal membuat akun: ' + error.message;
+    return;
+  }
+  if(data?.error) {
+    $('accountMessage').textContent = data.error;
+    return;
+  }
+
+  $('accountMessage').textContent = 'Akun Petugas berhasil dibuat.';
+  $('newDisplayName').value = '';
+  $('newUsername').value = '';
+  $('newEmail').value = '';
+  $('newUserPassword').value = '';
+  await loadAccounts();
+}
+
+async function changeAccountStatus(user_id, is_active){
+  if(!confirm(is_active ? 'Aktifkan akun ini?' : 'Nonaktifkan akun ini?')) return;
+
+  const {data, error} = await sb.functions.invoke('hisab-auth', {
+    body: { action: 'set_active', user_id, is_active }
+  });
+
+  if(error) return toast('Gagal mengubah status: ' + error.message);
+  if(data?.error) return toast(data.error);
+
+  toast(data.message || 'Status akun diperbarui.');
+  await loadAccounts();
+}
 async function logout(){await sb.auth.signOut();profile=null;currentLedger=null;hide('appMain');show('auth')}
 async function enterApp(){
  $('authError').textContent='';
@@ -140,7 +237,7 @@ async function enterApp(){
   if(authError)throw new Error('Tidak dapat memeriksa akun: '+authError.message);
   const user=authData&&authData.user;
   if(!user){showAuthError('Sesi login tidak ditemukan. Silakan masuk kembali.');return}
-  const {data,error}=await sb.from('profiles').select('id,display_name,role').eq('id',user.id).maybeSingle();
+  const {data,error}=await sb.from('profiles').select('id,display_name,role,is_active').eq('id',user.id).maybeSingle();
   if(error){
    console.error('HISAB profile query error:',error);
    showAuthError('Gagal membaca profil akun. Kode: '+(error.code||'-')+'. Pesan: '+error.message+(error.hint?' Petunjuk: '+error.hint:'')+'. Periksa izin SELECT/RLS tabel public.profiles.');
@@ -148,7 +245,14 @@ async function enterApp(){
   }
   if(!data){showAuthError('Akun berhasil login, tetapi profil untuk user ID '+user.id+' tidak ditemukan atau tidak dapat dibaca. Periksa baris public.profiles dan policy SELECT.');return}
   if(!data.role){showAuthError('Profil ditemukan, tetapi kolom role masih kosong. Minta admin melengkapi role akun.');return}
-  profile=data;$('userBadge').textContent=(data.display_name||user.email)+' · '+data.role;
+  if(data.is_active === false){
+  await sb.auth.signOut();
+  showAuthError('Akun ini sedang dinonaktifkan oleh admin.');
+  return;
+}
+profile=data;
+$('userBadge').textContent=(data.display_name||user.email)+' · '+data.role;
+$('manageAccountsBtn').classList.toggle('hidden', data.role !== 'admin');
   hide('auth');show('appMain');await loadLedgers();
  }catch(e){console.error(e);showAuthError('Terjadi kesalahan saat membuka profil: '+e.message)}
 }
