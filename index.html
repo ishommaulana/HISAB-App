@@ -40,17 +40,49 @@ h1,h2,h3{margin:0 0 10px}h1{font-size:24px}h2{font-size:19px}.arabic{font-family
 <button style="width:100%;margin-top:16px" onclick="saveConfig()">Simpan koneksi</button>
 <div class="notice">Gunakan anon/publishable key saja. Jangan masukkan service_role atau secret key ke aplikasi.</div>
 </section>
+
 <section id="auth" class="panel center hidden">
-<h1>Masuk ke HISAB</h1><p class="muted">Gunakan akun yang telah dibuat administrator.</p>
-<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<h1>Masuk ke HISAB</h1>
+<p class="muted">Masuk menggunakan username dan password akun.</p>
+<label>Username</label>
+<input id="username" autocomplete="username" placeholder="Masukkan username">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <button id="loginBtn" style="width:100%;margin-top:16px" onclick="login()">Masuk</button>
 <div id="authError" class="error"></div>
-<div class="notice">Akun petugas dibuat oleh admin melalui Supabase Authentication. Profil akun harus tersedia di tabel public.profiles.</div>
+<div class="notice">Gunakan username yang diberikan oleh administrator.</div>
 <button class="secondary" onclick="editConfig()">Ubah koneksi</button>
 </section>
 <section id="appMain" class="hidden">
-<div class="row" style="margin:18px 0"><div><h1>Daftar Hisab</h1><div class="muted">Pilih pembukuan yang akan dikelola</div></div><div class="actions no-print"><button class="secondary" onclick="refreshData()">Muat ulang</button><button class="secondary" onclick="logout()">Keluar</button></div></div>
+<div class="row" style="margin:18px 0"><div><h1>Daftar Hisab</h1><div class="muted">Pilih pembukuan yang akan dikelola</div></div>
+<div class="actions no-print">
+  <button id="manageAccountsBtn" class="secondary hidden" onclick="showAccounts()">Kelola Akun</button>
+  <button class="secondary" onclick="refreshData()">Muat ulang</button>
+  <button class="secondary" onclick="logout()">Keluar</button>
+</div>
+<section id="accountPanel" class="panel hidden">
+  <div class="row">
+    <h2>Kelola Akun Petugas</h2>
+    <button class="secondary" onclick="hide('accountPanel')">Tutup</button>
+  </div>
+  <h3>Tambah akun Petugas</h3>
+  <label>Nama Petugas</label>
+  <input id="newDisplayName" placeholder="Nama lengkap">
+  <label>Username</label>
+  <input id="newUsername" placeholder="username">
+  <label>Email akun</label>
+  <input id="newEmail" type="email" placeholder="nama@email.com">
+  <label>Password awal</label>
+  <input id="newUserPassword" type="password" placeholder="Minimal 8 karakter">
+  <button style="margin-top:14px" onclick="createPetugas()">Buat akun Petugas</button>
+  <div id="accountMessage" class="error"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+  <div class="row">
+    <h3>Daftar akun</h3>
+    <button class="secondary" onclick="loadAccounts()">Muat ulang</button>
+  </div>
+  <div id="accountList" class="muted">Belum dimuat.</div>
+</section>
 <section id="ledgerList" class="panel">
 <button id="addLedgerBtn" class="no-print" onclick="showLedgerForm()">+ Hisab baru</button>
 <div id="ledgers"></div>
